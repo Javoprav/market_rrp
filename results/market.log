@@ -1,0 +1,10 @@
+2026-11-25 14:53:06,126 INFO Кабинет 729212 | локальный расчёт
+2026-11-25 14:53:08,391 INFO offline | К ОТПРАВКЕ 1351, ОК 919, ПРОПУСК 799, БЕЗ ИЗМЕНЕНИЯ 58 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_offline.csv
+2026-11-25 14:53:45,798 INFO Кабинет 729212 | просмотр по API
+2026-11-25 14:53:58,007 ERROR Отчёт Маркета: FAILED, 
+2026-11-25 14:54:14,851 INFO Кабинет 729212 | ПУБЛИКАЦИЯ
+2026-11-25 14:55:07,672 ERROR В отчёте цен нет товаров
+2026-11-25 14:55:32,332 INFO Кабинет 729212 | просмотр по API
+2026-11-25 14:55:34,210 ERROR HTTP 420 (reports/goods-prices/generate). Hit rate limit of 1 points per 2 minutes for resource /reports/goods-prices/generate for businessId 729212
+2026-11-25 14:56:10,375 INFO Кабинет 729212 | ПУБЛИКАЦИЯ
+2026-11-25 14:56:43,413 ERROR В отчёте цен нет товаров
