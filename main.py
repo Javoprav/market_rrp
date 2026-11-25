@@ -9,6 +9,7 @@ import logging
 from logging.handlers import RotatingFileHandler
 import os
 from pathlib import Path
+import shutil
 import sqlite3
 import sys
 import time
@@ -164,7 +165,7 @@ def reconcile(api, state, plans, report_at, publish, fresh):
             send(api, state, entries, fresh)
 
 
-def cycle(cfg, api, state, offline, publish):
+def cycle(cfg, api, state, offline, publish, save_report=None):
     versions = cfg.versions()
     catalog = load_catalog(cfg.unit, cfg.regular, cfg.promo)
     if offline is not None:
@@ -174,6 +175,11 @@ def cycle(cfg, api, state, offline, publish):
     else:
         url, report_at = api.report(state, MAX_AGE)
         with download(url) as f:
+            if save_report is not None:
+                with save_report.open("xb") as target:
+                    shutil.copyfileobj(f, target)
+                f.seek(0)
+                LOG.info("Отчёт Маркета сохранён: %s", save_report.resolve())
             offers = extract_offers(f, cfg.business)
         mode = "live" if publish else "preview"
     plans = plan(offers, catalog, cfg.tolerance, cfg.promo_policy)
@@ -205,12 +211,16 @@ def options():
     cli.add_argument("--offline", nargs="?", type=str, const="", metavar="XLSX",
                      help="один локальный расчёт по выгрузке, без токена и публикации")
     cli.add_argument("--once", action="store_true", help="выполнить один цикл и завершить")
+    cli.add_argument("--save-report", type=Path, metavar="XLSX",
+                     help="сохранить исходный отчёт API в новый файл при --preview --once")
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--apply", action="store_true", help="публиковать базовые цены")
     group.add_argument("--preview", action="store_true", help="только рассчитать по свежему отчёту API")
     args = cli.parse_args()
     if args.offline is not None and args.apply:
         cli.error("--offline и --apply несовместимы")
+    if args.save_report is not None and (args.offline is not None or not (args.preview and args.once)):
+        cli.error("--save-report требует --preview --once без --offline")
     return args
 
 
@@ -230,7 +240,7 @@ def main():
         while True:
             start = time.monotonic()
             try:
-                cycle(cfg, api, state, offline, publish)
+                cycle(cfg, api, state, offline, publish, args.save_report)
             except (MarketError, OSError, ValueError, KeyError, BadZipFile, sqlite3.Error) as exc:
                 LOG.error("%s", exc)
                 if args.once or offline is not None:

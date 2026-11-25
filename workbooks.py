@@ -105,7 +105,10 @@ def extract_offers(source, business, *, offline=False):
                 raise DataIssue("В режиме API ожидается свежий отчёт Маркета")
             sheets = ["Список товаров"] if "Список товаров" in wb.sheetnames else wb.sheetnames
         for name in sheets:
-            rows = wb[name].iter_rows(values_only=True)
+            sheet = wb[name]
+            # Маркет может дописать товары после сохранения размеров листа в XLSX.
+            sheet.reset_dimensions()
+            rows = sheet.iter_rows(values_only=True)
             for row in islice(rows, 40):
                 if row and label(row[0]) == "id кабинета" and len(row) > 1:
                     if sku_text(row[1]) != str(business):
