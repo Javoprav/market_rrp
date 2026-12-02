@@ -36,6 +36,9 @@ python main.py --preview --once
 ```powershell
 python main.py --apply
 ```
+```powershell
+.\.venv\Scripts\python.exe main.py --apply
+```
 
 Для запуска зелёной кнопкой **Run** установите в `settings.ini` значение `publish = yes` и запускайте `main.py`. При исходном `publish = no` та же кнопка включает регулярный просмотр. Разовая публикация — `python main.py --apply --once`. Остановка — **Stop** в PyCharm или **Ctrl+C**. Изменения в `settings.ini` вступают в силу после перезапуска, изменения в книгах Excel — со следующего цикла после сохранения.
 

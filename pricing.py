@@ -151,6 +151,34 @@ class Decision:
     note: str = ""
 
 
+def correct(p, profile, response=ONE):
+    if p.observed < p.lower:
+        why = "Витрина ниже нижнего порога"
+    elif p.observed > p.upper:
+        why = "Витрина выше верхнего порога"
+    else:
+        why = "Цена кабинета ниже минимума"
+    current = p.offer.current
+    desired = p.target * (ONE + profile.reserve)
+    if response == ONE:
+        p.new = max(p.floor, ceiling(desired * current / p.observed))
+        p.forecast = D(p.new) * p.observed / current
+        p.note = ""
+    else:
+        slope = p.observed * response / current
+        p.new = max(p.floor, ceiling(current + (desired - p.observed) / slope))
+        p.forecast = p.observed + (p.new - current) * slope
+        p.note = "Учтена история реакции витрины"
+    p.strike = ceiling(D(p.new) * profile.strike)
+    floor_note = "Минимум ЛК ограничивает снижение" if p.forecast > p.upper and p.new == p.floor else ""
+    p.note = ". ".join(filter(None, (p.note, floor_note)))
+    if p.new == current:
+        p.status = "БЕЗ ИЗМЕНЕНИЯ"
+        p.reason = floor_note or "Расчёт уже равен текущей цене"
+    else:
+        p.status, p.reason = "К ОТПРАВКЕ", why
+
+
 def decide(offer, cat, tolerance, promo_policy, allow_alias):
     p = Decision(offer)
     try:
@@ -197,23 +225,7 @@ def decide(offer, cat, tolerance, promo_policy, allow_alias):
         if p.lower <= p.observed <= p.upper and offer.current >= p.floor:
             p.status, p.reason = "ОК", "Витрина в допуске, минимум ЛК соблюдён"
             return p
-        if p.observed < p.lower:
-            why = "Витрина ниже нижнего порога"
-        elif p.observed > p.upper:
-            why = "Витрина выше верхнего порога"
-        else:
-            why = "Цена кабинета ниже минимума"
-        corrected = ceiling(p.target * (ONE + profile.reserve) * offer.current / p.observed)
-        p.new = max(p.floor, corrected)
-        p.strike = ceiling(D(p.new) * profile.strike)
-        p.forecast = D(p.new) * p.observed / offer.current
-        if p.forecast > p.upper and p.new == p.floor:
-            p.note = "Минимум ЛК ограничивает снижение"
-        if p.new == offer.current:
-            p.status = "БЕЗ ИЗМЕНЕНИЯ"
-            p.reason = p.note or "Расчёт уже равен текущей цене"
-        else:
-            p.status, p.reason = "К ОТПРАВКЕ", why
+        correct(p, profile)
     except DataIssue as exc:
         p.reason = str(exc)
     return p

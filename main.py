@@ -16,7 +16,7 @@ import time
 from zipfile import BadZipFile
 
 from market_api import Market, MarketError, download, timestamp
-from pricing import D, DataIssue, money, number, plan
+from pricing import D, DataIssue, correct, money, number, plan
 from runtime import State, single_instance, waiting, write_csv
 from workbooks import extract_offers, load_catalog
 
@@ -139,15 +139,24 @@ def send(api, state, entries, fresh):
         p.status = "ПРИНЯТО API"
 
 
-def reconcile(api, state, plans, report_at, publish, fresh):
+def reconcile(api, state, plans, report_at, publish, fresh, catalog):
     quarantine = api.quarantine()
     previous = state.latest()
+    fresh()
+    responses = state.learn(plans, previous, report_at, quarantine)
     candidates = []
+    now = time.time()
     for p in plans:
         if p.offer.sku in quarantine:
             hold(p, "Карантин по цене в кабинете Маркета")
         elif p.status == READY:
-            reason = waiting(p, previous.get(p.offer.sku), time.time())
+            response = responses.get(p.offer.sku)
+            if response is not None:
+                profile = catalog.promo_profile if p.group == "Акционный" else catalog.regular_profile
+                correct(p, profile, response)
+            if p.status != READY:
+                continue
+            reason = waiting(p, previous.get(p.offer.sku), now)
             if reason:
                 hold(p, reason)
             else:
@@ -193,7 +202,7 @@ def cycle(cfg, api, state, offline, publish, save_report=None):
     try:
         fresh()
         if offline is None:
-            reconcile(api, state, plans, report_at, publish, fresh)
+            reconcile(api, state, plans, report_at, publish, fresh, catalog)
     except Exception:
         for p in plans:
             if p.status == READY:
