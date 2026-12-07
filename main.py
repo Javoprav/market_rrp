@@ -16,7 +16,8 @@ import time
 from zipfile import BadZipFile
 
 from market_api import Market, MarketError, download, timestamp
-from pricing import D, DataIssue, correct, money, number, plan
+from pay_workbook import export_pay_workbook
+from pricing import D, DataIssue, correct, estimate_pay, money, normal, number, plan
 from runtime import State, single_instance, waiting, write_csv
 from workbooks import extract_offers, load_catalog
 
@@ -174,7 +175,7 @@ def reconcile(api, state, plans, report_at, publish, fresh, catalog):
             send(api, state, entries, fresh)
 
 
-def cycle(cfg, api, state, offline, publish, save_report=None):
+def cycle(cfg, api, state, offline, publish, save_report=None, pay_workbook=None):
     versions = cfg.versions()
     catalog = load_catalog(cfg.unit, cfg.regular, cfg.promo)
     if offline is not None:
@@ -191,7 +192,10 @@ def cycle(cfg, api, state, offline, publish, save_report=None):
                 LOG.info("Отчёт Маркета сохранён: %s", save_report.resolve())
             offers = extract_offers(f, cfg.business)
         mode = "live" if publish else "preview"
-    plans = plan(offers, catalog, cfg.tolerance, cfg.promo_policy)
+    pay_rate = estimate_pay([offer for offer in offers if normal(offer.sku) not in catalog.promo.aliases])
+    if pay_rate is not None:
+        LOG.info("Медианная скидка Пэй для основного прайса: %s%%", (pay_rate * 100).normalize())
+    plans = plan(offers, catalog, cfg.tolerance, cfg.promo_policy, pay_rate=pay_rate)
 
     def fresh():
         if cfg.versions() != versions:
@@ -213,6 +217,13 @@ def cycle(cfg, api, state, offline, publish, save_report=None):
         counts = Counter(p.status for p in plans)
         LOG.info("%s | %s | %s", mode, ", ".join(f"{k} {v}" for k, v in counts.items()), result)
 
+    if pay_workbook is not None:
+        if pay_rate is None:
+            raise DataIssue("Для записи B5 нужны цены с Пэй и без Пэй хотя бы по трём разным SKU основного прайса")
+        fresh()
+        export_pay_workbook(cfg.regular, pay_workbook, pay_rate)
+        LOG.info("Книга с обновлённой скидкой Пэй сохранена: %s", pay_workbook.resolve())
+
 
 def options():
     cli = argparse.ArgumentParser(description="Поддержание РРЦ в кабинете Яндекс Маркета")
@@ -222,6 +233,8 @@ def options():
     cli.add_argument("--once", action="store_true", help="выполнить один цикл и завершить")
     cli.add_argument("--save-report", type=Path, metavar="XLSX",
                      help="сохранить исходный отчёт API в новый файл при --preview --once")
+    cli.add_argument("--pay-workbook", type=Path, metavar="XLSX",
+                     help="сохранить копию основного прайса с обновлённой B5 при --offline или --preview --once")
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--apply", action="store_true", help="публиковать базовые цены")
     group.add_argument("--preview", action="store_true", help="только рассчитать по свежему отчёту API")
@@ -230,6 +243,8 @@ def options():
         cli.error("--offline и --apply несовместимы")
     if args.save_report is not None and (args.offline is not None or not (args.preview and args.once)):
         cli.error("--save-report требует --preview --once без --offline")
+    if args.pay_workbook is not None and args.offline is None and not (args.preview and args.once):
+        cli.error("--pay-workbook требует --offline или --preview --once")
     return args
 
 
@@ -249,7 +264,7 @@ def main():
         while True:
             start = time.monotonic()
             try:
-                cycle(cfg, api, state, offline, publish, args.save_report)
+                cycle(cfg, api, state, offline, publish, args.save_report, args.pay_workbook)
             except (MarketError, OSError, ValueError, KeyError, BadZipFile, sqlite3.Error) as exc:
                 LOG.error("%s", exc)
                 if args.once or offline is not None:
@@ -273,3 +288,4 @@ if __name__ == "__main__":
     except (RuntimeError, ValueError, OSError, KeyError, configparser.Error, sqlite3.Error) as error:
         print(f"Ошибка запуска: {error}", file=sys.stderr)
         sys.exit(1)
+

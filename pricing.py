@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_HALF_UP
 import re
+from statistics import median
 from typing import Generic, TypeVar
 
 
@@ -44,14 +45,14 @@ def ceiling(n):
     return int(n.to_integral_value(rounding=ROUND_CEILING))
 
 
-def display_low(value):
+def display_low(value, *, exact=False):
     if isinstance(value, (int, float, D)):
         return money(value)
     text = "".join(str(value or "").casefold().split())
     for suffix in ("рублей", "рубля", "рубль", "руб.", "руб", "₽", "rur", "rub"):
         text = text.replace(suffix, "")
     m = RANGE.fullmatch(text.removeprefix("от"))
-    if not m:
+    if not m or (exact and (text.startswith("от") or m[2] is not None)):
         return None
     low = money(m[1])
     if m[2] and (low is None or (money(m[2]) or D(0)) < low):
@@ -127,6 +128,26 @@ class Offer:
     display: D | None
     bestseller: D | None = None
     error: str = ""
+    display_is_without_pay: bool = False
+    display_with_pay: D | None = None
+
+    @property
+    def pay_discount(self):
+        if self.display_is_without_pay and self.display and self.display_with_pay:
+            if self.display_with_pay <= self.display:
+                return ONE - self.display_with_pay / self.display
+        return None
+
+
+def estimate_pay(offers):
+    counts = Counter(normal(offer.sku) for offer in offers)
+    samples = [rate for offer in offers
+               if not offer.error and counts[normal(offer.sku)] == 1
+               and (rate := offer.pay_discount) is not None]
+    if len(samples) < 3:
+        return None
+    rate = median(samples).quantize(D("0.0001"), rounding=ROUND_HALF_UP)
+    return rate if rate < ONE else None
 
 
 @dataclass
@@ -179,7 +200,7 @@ def correct(p, profile, response=ONE):
         p.status, p.reason = "К ОТПРАВКЕ", why
 
 
-def decide(offer, cat, tolerance, promo_policy, allow_alias):
+def decide(offer, cat, tolerance, promo_policy, allow_alias, pay_rate=None):
     p = Decision(offer)
     try:
         unit = cat.units.get(offer.sku, allow_alias)
@@ -219,7 +240,14 @@ def decide(offer, cat, tolerance, promo_policy, allow_alias):
             if offer.current < p.floor:
                 msg += ", цена кабинета ниже минимума"
             raise DataIssue(msg)
-        p.observed = (offer.display * (ONE - p.pay)).quantize(ONE, rounding=ROUND_HALF_UP)
+        actual_discount = offer.pay_discount
+        if actual_discount is not None:
+            p.pay = actual_discount
+            p.observed = offer.display_with_pay
+        else:
+            if pay_rate is not None and offer.display_is_without_pay and not is_promo:
+                p.pay = pay_rate
+            p.observed = (offer.display * (ONE - p.pay)).quantize(ONE, rounding=ROUND_HALF_UP)
         if p.observed <= 0:
             raise DataIssue("Нулевая оценка витрины с Пэй")
         if p.lower <= p.observed <= p.upper and offer.current >= p.floor:
@@ -231,7 +259,7 @@ def decide(offer, cat, tolerance, promo_policy, allow_alias):
     return p
 
 
-def plan(offers, catalog, tolerance, promo_policy):
+def plan(offers, catalog, tolerance, promo_policy, *, pay_rate=None):
     counts = Counter(o.sku for o in offers)
     spellings = defaultdict(set)
     for o in offers:
@@ -245,9 +273,11 @@ def plan(offers, catalog, tolerance, promo_policy):
         if counts[o.sku] > 1:
             decisions.append(Decision(o, reason="Несколько строк SKU в отчёте Маркета"))
             continue
-        decisions.append(decide(o, catalog, tolerance, promo_policy, len(spellings[normal(o.sku)]) == 1))
+        decisions.append(decide(o, catalog, tolerance, promo_policy,
+                                len(spellings[normal(o.sku)]) == 1, pay_rate))
     for sku in catalog.promo.values:
         if sku not in counts and normal(sku) not in spellings:
             decisions.append(Decision(Offer(sku, None, None), group="Акционный",
                                       special=money(catalog.promo.values[sku]), reason="SKU отсутствует в отчёте Маркета"))
     return decisions
+

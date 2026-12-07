@@ -20,6 +20,12 @@ def label(value):
     return " ".join(str(value or "").casefold().replace("ё", "е").replace("*", "").split()).strip(" :")
 
 
+PAY_WITHOUT = ("на витрине без пэй", "цена без пэй", "цена на витрине без пэй",
+               "на витрине без яндекс пэй", "цена без яндекс пэй", "цена на витрине без яндекс пэй")
+PAY_WITH = ("на витрине с пэй", "цена с пэй", "цена на витрине с пэй",
+            "на витрине с яндекс пэй", "цена с яндекс пэй", "цена на витрине с яндекс пэй")
+
+
 def read_profile(wb):
     s = wb["Расчёт"]
     rows = list(s.iter_rows(min_row=3, max_row=7, max_col=2, values_only=True))
@@ -114,12 +120,14 @@ def extract_offers(source, business, *, offline=False):
                     if sku_text(row[1]) != str(business):
                         raise DataIssue("ID кабинета в отчёте отличается от settings.ini")
                 idx = {label(v): i for i, v in enumerate(row) if v is not None}
-                if {"ваш sku", "цена", "на витрине"} <= idx.keys():
+                without = next((name for name in PAY_WITHOUT if name in idx), None)
+                if {"ваш sku", "цена"} <= idx.keys() and ("на витрине" in idx or without):
                     if "цена в магазине" in idx:
                         raise DataIssue("Получен отчёт с магазинными ценами, ожидаются базовые цены кабинета")
                     break
             else:
                 continue
+            with_pay = next((name for name in PAY_WITH if name in idx), None)
             offers = []
             for row in rows:
                 def field(key):
@@ -134,9 +142,16 @@ def extract_offers(source, business, *, offline=False):
                 if currency and currency not in {"rur", "rub", "₽", "руб", "руб.", "рубль", "российский рубль",
                                                   "российские рубли", "российский рубль (rub)", "рубль рф"}:
                     err = f"Неизвестная валюта строки отчёта ({currency})"
-                offers.append(Offer(sku, display_low(field("цена")), display_low(field("на витрине")),
-                                    money(field("минимум для акции")), err))
+                without_price = display_low(field(without), exact=True)
+                with_price = display_low(field(with_pay), exact=True) if without_price is not None else None
+                if with_price is not None and with_price > without_price:
+                    with_price = None
+                display = without_price or display_low(field("на витрине")) or display_low(field(without))
+                offers.append(Offer(sku, display_low(field("цена")), display,
+                                    money(field("минимум для акции")), err,
+                                    display_is_without_pay=without_price is not None, display_with_pay=with_price))
             if not offers:
                 raise DataIssue("В отчёте цен нет товаров")
             return offers
     raise DataIssue("В отчёте не найдены колонки «Ваш SKU», «Цена» и «На витрине»")
+

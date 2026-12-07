@@ -171,7 +171,8 @@ def pricing_rule(p):
 
 def feedback_context(p):
     bestseller = p.offer.bestseller.normalize() if p.offer.bestseller is not None else ""
-    return f"{p.group}/{bestseller}"
+    context = f"{p.group}/{bestseller}"
+    return f"{context}/без пэй" if p.offer.display_is_without_pay else context
 
 
 def display_response(old, requested, before, after):
@@ -245,6 +246,8 @@ def write_csv(path, plans):
             deviation = (p.observed / p.target - 1) * 100 if p.observed and p.target else None
             pay_pct = p.pay * 100 if p.pay is not None else None
             note = p.note
+            if p.observed is not None and p.offer.pay_discount is not None:
+                note = ". ".join(filter(None, [note, "Фактическая цена с Пэй из отчёта"]))
             if p.minimum and p.offer.bestseller and p.offer.bestseller < p.minimum:
                 note = ". ".join(filter(None, [note, "Минимум действующей акции Маркета ниже AB"]))
             values = (p.offer.sku, p.group, p.regular, p.calculated, p.minimum, p.special,
@@ -258,3 +261,4 @@ def write_csv(path, plans):
         path = path.with_name(path.stem + datetime.now().strftime("_%Y%m%d_%H%M%S_%f.csv"))
         tmp.replace(path)
     return path
+
