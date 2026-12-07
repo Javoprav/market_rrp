@@ -656,3 +656,55 @@
 2026-12-04 16:39:35,714 ERROR Отчёт ещё формируется. Следующий цикл продолжит проверку по reportId
 2026-12-04 16:44:35,679 ERROR Отчёт ещё формируется. Следующий цикл продолжит проверку по reportId
 2026-12-04 17:03:05,129 INFO Кабинет 729212 | ПУБЛИКАЦИЯ
+2026-12-04 17:07:11,353 ERROR Отчёт ещё формируется. Следующий цикл продолжит проверку по reportId
+2026-12-04 17:16:53,230 INFO Кабинет 729212 | ПУБЛИКАЦИЯ
+2026-12-04 17:20:58,811 ERROR Отчёт ещё формируется. Следующий цикл продолжит проверку по reportId
+2026-12-04 17:26:00,669 ERROR Отчёт ещё формируется. Следующий цикл продолжит проверку по reportId
+2026-12-04 17:39:00,990 ERROR Маркет формирует отчёт более часа. Следующий цикл запросит новый
+2026-12-07 09:38:17,253 INFO Кабинет 729212 | ПУБЛИКАЦИЯ
+2026-12-07 09:39:02,654 INFO live | БЕЗ ИЗМЕНЕНИЯ 247, ПРИНЯТО API 2170, ПРОПУСК 745, ОК 5, ОЖИДАНИЕ 2 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 09:43:47,209 INFO live | БЕЗ ИЗМЕНЕНИЯ 272, ПРИНЯТО API 1579, ОК 556, ПРОПУСК 745, ОЖИДАНИЕ 17 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 09:48:48,537 INFO live | БЕЗ ИЗМЕНЕНИЯ 261, ПРИНЯТО API 1464, ОК 662, ПРОПУСК 745, ОЖИДАНИЕ 37 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 10:16:52,610 INFO Кабинет 729212 | ПУБЛИКАЦИЯ
+2026-12-07 10:17:17,328 INFO live | БЕЗ ИЗМЕНЕНИЯ 249, ОЖИДАНИЕ 2144, ПРОПУСК 772, ОК 4 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 10:17:17,328 ERROR Книга Excel изменилась во время расчёта. Нужен новый цикл
+2026-12-07 10:28:15,364 INFO Кабинет 729212 | ПУБЛИКАЦИЯ
+2026-12-07 10:28:47,924 INFO live | БЕЗ ИЗМЕНЕНИЯ 265, ПРИНЯТО API 2140, ПРОПУСК 761, ОК 3 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 10:33:24,994 INFO Кабинет 729212 | ПУБЛИКАЦИЯ
+2026-12-07 10:33:56,278 INFO live | БЕЗ ИЗМЕНЕНИЯ 616, ПРИНЯТО API 1619, ПРОПУСК 761, ОК 171, ОЖИДАНИЕ 2 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 10:38:55,595 INFO live | БЕЗ ИЗМЕНЕНИЯ 543, ПРИНЯТО API 1704, ПРОПУСК 761, ОЖИДАНИЕ 151, ОК 10 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 10:43:44,255 INFO live | БЕЗ ИЗМЕНЕНИЯ 541, ПРИНЯТО API 1492, ПРОПУСК 761, ОК 160, ОЖИДАНИЕ 215 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 10:49:03,866 INFO live | БЕЗ ИЗМЕНЕНИЯ 542, ПРИНЯТО API 859, ПРОПУСК 752, ОК 805, ОЖИДАНИЕ 211 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 10:53:51,474 INFO live | ПРОПУСК 826, БЕЗ ИЗМЕНЕНИЯ 516, ОК 1366, ПРИНЯТО API 258, ОЖИДАНИЕ 203 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 10:59:02,074 INFO live | БЕЗ ИЗМЕНЕНИЯ 542, ОК 1540, ПРОПУСК 755, ПРИНЯТО API 114, ОЖИДАНИЕ 218 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:04:02,180 INFO live | БЕЗ ИЗМЕНЕНИЯ 513, ПРИНЯТО API 265, ОК 1294, ПРОПУСК 755, ОЖИДАНИЕ 342 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:09:26,118 INFO live | БЕЗ ИЗМЕНЕНИЯ 434, ПРИНЯТО API 721, ОЖИДАНИЕ 676, ПРОПУСК 755, ОК 583 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:13:57,571 INFO live | БЕЗ ИЗМЕНЕНИЯ 420, ПРИНЯТО API 776, ОК 489, ОЖИДАНИЕ 729, ПРОПУСК 755 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:19:26,120 INFO live | БЕЗ ИЗМЕНЕНИЯ 420, ПРИНЯТО API 703, ОК 564, ОЖИДАНИЕ 727, ПРОПУСК 755 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:23:57,352 INFO live | БЕЗ ИЗМЕНЕНИЯ 420, ПРИНЯТО API 639, ОК 613, ОЖИДАНИЕ 733, ПРОПУСК 764 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:28:53,953 INFO live | БЕЗ ИЗМЕНЕНИЯ 430, ПРИНЯТО API 645, ОЖИДАНИЕ 763, ОК 566, ПРОПУСК 765 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:33:53,200 INFO live | БЕЗ ИЗМЕНЕНИЯ 437, ПРИНЯТО API 623, ОЖИДАНИЕ 799, ПРОПУСК 765, ОК 545 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:39:12,355 INFO live | БЕЗ ИЗМЕНЕНИЯ 449, ПРИНЯТО API 531, ОЖИДАНИЕ 829, ОК 595, ПРОПУСК 765 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:43:55,478 INFO live | БЕЗ ИЗМЕНЕНИЯ 436, ПРИНЯТО API 504, ОЖИДАНИЕ 887, ПРОПУСК 765, ОК 577 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:49:02,684 INFO live | БЕЗ ИЗМЕНЕНИЯ 430, ПРИНЯТО API 459, ОЖИДАНИЕ 958, ОК 556, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:53:52,634 INFO live | БЕЗ ИЗМЕНЕНИЯ 436, ОК 577, ОЖИДАНИЕ 973, ПРИНЯТО API 417, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 11:58:51,127 INFO live | БЕЗ ИЗМЕНЕНИЯ 432, ПРИНЯТО API 399, ОЖИДАНИЕ 1001, ПРОПУСК 766, ОК 571 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:04:12,094 INFO live | БЕЗ ИЗМЕНЕНИЯ 434, ПРИНЯТО API 372, ОЖИДАНИЕ 1022, ПРОПУСК 766, ОК 575 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:09:02,895 INFO live | БЕЗ ИЗМЕНЕНИЯ 437, ПРИНЯТО API 340, ОЖИДАНИЕ 1049, ОК 577, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:14:02,927 INFO live | БЕЗ ИЗМЕНЕНИЯ 432, ПРИНЯТО API 323, ОЖИДАНИЕ 1072, ОК 576, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:18:51,106 INFO live | БЕЗ ИЗМЕНЕНИЯ 434, ПРИНЯТО API 320, ОЖИДАНИЕ 1086, ПРОПУСК 766, ОК 563 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:23:41,820 INFO live | БЕЗ ИЗМЕНЕНИЯ 433, ПРИНЯТО API 287, ОЖИДАНИЕ 1110, ОК 573, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:28:52,984 INFO live | БЕЗ ИЗМЕНЕНИЯ 433, ПРИНЯТО API 275, ОЖИДАНИЕ 1125, ПРОПУСК 766, ОК 570 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:34:02,816 INFO live | БЕЗ ИЗМЕНЕНИЯ 436, ОЖИДАНИЕ 1136, ПРИНЯТО API 270, ПРОПУСК 766, ОК 561 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:39:04,946 INFO live | БЕЗ ИЗМЕНЕНИЯ 439, ПРИНЯТО API 250, ОЖИДАНИЕ 1146, ОК 568, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:43:52,893 INFO live | БЕЗ ИЗМЕНЕНИЯ 438, ПРИНЯТО API 216, ОЖИДАНИЕ 1160, ОК 589, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:48:44,303 INFO live | БЕЗ ИЗМЕНЕНИЯ 431, ПРИНЯТО API 230, ОЖИДАНИЕ 1176, ПРОПУСК 766, ОК 566 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:53:54,086 INFO live | БЕЗ ИЗМЕНЕНИЯ 433, ОЖИДАНИЕ 1188, ПРИНЯТО API 215, ОК 567, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 12:58:43,622 INFO live | БЕЗ ИЗМЕНЕНИЯ 440, ОЖИДАНИЕ 1216, ПРИНЯТО API 182, ПРОПУСК 766, ОК 565 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 13:03:52,832 INFO live | БЕЗ ИЗМЕНЕНИЯ 433, ПРИНЯТО API 187, ОЖИДАНИЕ 1222, ОК 561, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 13:08:55,393 INFO live | БЕЗ ИЗМЕНЕНИЯ 432, ОЖИДАНИЕ 1225, ПРИНЯТО API 184, ПРОПУСК 766, ОК 562 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 13:13:52,479 INFO live | БЕЗ ИЗМЕНЕНИЯ 433, ПРИНЯТО API 168, ОЖИДАНИЕ 1234, ОК 568, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 13:18:53,631 INFO live | БЕЗ ИЗМЕНЕНИЯ 430, ПРИНЯТО API 172, ОЖИДАНИЕ 1237, ОК 564, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 13:23:51,122 INFO live | БЕЗ ИЗМЕНЕНИЯ 436, ОЖИДАНИЕ 1240, ПРИНЯТО API 167, ПРОПУСК 766, ОК 560 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 13:29:33,829 INFO live | БЕЗ ИЗМЕНЕНИЯ 435, ПРИНЯТО API 153, ОЖИДАНИЕ 1247, ПРОПУСК 766, ОК 568 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
+2026-12-07 13:34:11,818 INFO live | БЕЗ ИЗМЕНЕНИЯ 429, ПРИНЯТО API 163, ОЖИДАНИЕ 1249, ОК 562, ПРОПУСК 766 | C:\Users\Пользователь\PycharmProjects\market_rrp\results\plan_live.csv
