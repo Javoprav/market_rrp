@@ -17,6 +17,7 @@ from zipfile import BadZipFile
 
 from market_api import Market, MarketError, download, timestamp
 from pay_workbook import export_pay_workbook
+from price_status import check_price
 from pricing import D, DataIssue, correct, estimate_pay, money, normal, number, plan
 from runtime import State, single_instance, waiting, write_csv
 from workbooks import extract_offers, load_catalog
@@ -241,9 +242,14 @@ def options():
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--apply", action="store_true", help="публиковать базовые цены")
     group.add_argument("--preview", action="store_true", help="только рассчитать по свежему отчёту API")
+    group.add_argument("--check-price", metavar="SKU", help="проверить текущую базовую цену одного SKU через API")
     args = cli.parse_args()
     if args.offline is not None and args.apply:
         cli.error("--offline и --apply несовместимы")
+    if args.check_price is not None:
+        args.check_price = args.check_price.strip()
+        if not args.check_price or args.offline is not None:
+            cli.error("--check-price требует непустой SKU и запускается без --offline")
     if args.save_report is not None and (args.offline is not None or not (args.preview and args.once)):
         cli.error("--save-report требует --preview --once без --offline")
     if args.pay_workbook is not None and args.offline is None and not (args.preview and args.once):
@@ -254,6 +260,10 @@ def options():
 def main():
     args = options()
     cfg = Settings.read(args.config.resolve())
+    state_path = cfg.out / f"state_{cfg.business}.sqlite3"
+    if args.check_price is not None:
+        check_price(Market(cfg.key(), cfg.business), cfg.business, state_path, args.check_price)
+        return 0
     offline = None if args.offline is None else (Path(args.offline).resolve() if args.offline else cfg.regular)
     publish = offline is None and not args.preview and (args.apply or cfg.publish)
     api = None if offline is not None else Market(cfg.key(), cfg.business)
@@ -263,7 +273,7 @@ def main():
                                   maxBytes=2_000_000, backupCount=3, encoding="utf-8")])
     mode = "локальный расчёт" if offline else ("ПУБЛИКАЦИЯ" if publish else "просмотр по API")
     LOG.info("Кабинет %s | %s", cfg.business, mode)
-    with single_instance(cfg.out / f"run_{cfg.business}.lock"), closing(State(cfg.out / f"state_{cfg.business}.sqlite3")) as state:
+    with single_instance(cfg.out / f"run_{cfg.business}.lock"), closing(State(state_path)) as state:
         while True:
             start = time.monotonic()
             try:
