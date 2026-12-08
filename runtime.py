@@ -246,6 +246,11 @@ def write_csv(path, plans):
             deviation = (p.observed / p.target - 1) * 100 if p.observed and p.target else None
             pay_pct = p.pay * 100 if p.pay is not None else None
             note = p.note
+            if p.unit_fallback:
+                unit_note = "Витрина от РРЦ без допуска вниз"
+                if p.minimum is None or p.calculated is None:
+                    unit_note += ". При неполных AB/AG цена ЛК только повышается"
+                note = ". ".join(filter(None, [note, unit_note]))
             if p.observed is not None and p.offer.pay_discount is not None:
                 note = ". ".join(filter(None, [note, "Фактическая цена с Пэй из отчёта"]))
             if p.minimum and p.offer.bestseller and p.offer.bestseller < p.minimum:

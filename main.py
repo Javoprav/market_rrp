@@ -40,6 +40,7 @@ class Settings:
     tolerance: D
     promo_policy: str
     publish: bool
+    allow_missing_unit: bool = False
 
     @classmethod
     def read(cls, path):
@@ -63,7 +64,8 @@ class Settings:
         if s.getint("business_id") < 1:
             raise DataIssue("business_id должен быть положительным целым")
         return cls(s.getint("business_id"), local("unit_file"), local("regular_file"), local("promo_file"),
-                   local("output_dir"), local("key_file"), interval, tolerance / 100, policy, s.getboolean("publish"))
+                   local("output_dir"), local("key_file"), interval, tolerance / 100, policy,
+                   s.getboolean("publish"), s.getboolean("allow_missing_unit", fallback=False))
 
     def key(self):
         key = os.getenv("YANDEX_MARKET_API_KEY", "").strip()
@@ -177,7 +179,7 @@ def reconcile(api, state, plans, report_at, publish, fresh, catalog):
 
 def cycle(cfg, api, state, offline, publish, save_report=None, pay_workbook=None):
     versions = cfg.versions()
-    catalog = load_catalog(cfg.unit, cfg.regular, cfg.promo)
+    catalog = load_catalog(cfg.unit, cfg.regular, cfg.promo, allow_missing_unit=cfg.allow_missing_unit)
     if offline is not None:
         offers = extract_offers(offline, cfg.business, offline=True)
         report_at = None
@@ -195,7 +197,8 @@ def cycle(cfg, api, state, offline, publish, save_report=None, pay_workbook=None
     pay_rate = estimate_pay([offer for offer in offers if normal(offer.sku) not in catalog.promo.aliases])
     if pay_rate is not None:
         LOG.info("Медианная скидка Пэй для основного прайса: %s%%", (pay_rate * 100).normalize())
-    plans = plan(offers, catalog, cfg.tolerance, cfg.promo_policy, pay_rate=pay_rate)
+    plans = plan(offers, catalog, cfg.tolerance, cfg.promo_policy,
+                 pay_rate=pay_rate, allow_missing_unit=cfg.allow_missing_unit)
 
     def fresh():
         if cfg.versions() != versions:

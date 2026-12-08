@@ -170,6 +170,7 @@ class Decision:
     status: str = "ПРОПУСК"
     reason: str = ""
     note: str = ""
+    unit_fallback: bool = False
 
 
 def correct(p, profile, response=ONE):
@@ -190,6 +191,10 @@ def correct(p, profile, response=ONE):
         p.new = max(p.floor, ceiling(current + (desired - p.observed) / slope))
         p.forecast = p.observed + (p.new - current) * slope
         p.note = "Учтена история реакции витрины"
+    if p.unit_fallback and (p.minimum is None or p.calculated is None) and p.new < current:
+        p.new = p.strike = p.forecast = None
+        p.status, p.reason = "БЕЗ ИЗМЕНЕНИЯ", "Для снижения цены ЛК нужны AB и AG"
+        return
     p.strike = ceiling(D(p.new) * profile.strike)
     floor_note = "Минимум ЛК ограничивает снижение" if p.forecast > p.upper and p.new == p.floor else ""
     p.note = ". ".join(filter(None, (p.note, floor_note)))
@@ -200,7 +205,7 @@ def correct(p, profile, response=ONE):
         p.status, p.reason = "К ОТПРАВКЕ", why
 
 
-def decide(offer, cat, tolerance, promo_policy, allow_alias, pay_rate=None):
+def decide(offer, cat, tolerance, promo_policy, allow_alias, pay_rate=None, *, allow_missing_unit=False):
     p = Decision(offer)
     try:
         unit = cat.units.get(offer.sku, allow_alias)
@@ -209,15 +214,18 @@ def decide(offer, cat, tolerance, promo_policy, allow_alias, pay_rate=None):
         is_promo = promo is not None
         p.group = "Акционный" if is_promo else "Основной"
         p.special = money(promo) if is_promo else None
-        if unit is None:
+        if unit is None and not allow_missing_unit:
             raise DataIssue("В юнитке нет однозначно сопоставленного SKU")
-        p.regular, p.minimum, p.calculated = unit.rrp, unit.minimum, unit.calculated
-        if p.regular is None:
+        if unit is not None:
+            p.regular, p.minimum, p.calculated = unit.rrp, unit.minimum, unit.calculated
+        rrp_from_unit = p.regular is not None
+        if not rrp_from_unit:
             for ref in cat.refs:
                 p.regular = ref.get(offer.sku, allow_alias)
                 if p.regular is not None:
                     break
-        if p.minimum is None or p.calculated is None:
+        missing_limits = p.minimum is None or p.calculated is None
+        if missing_limits and not allow_missing_unit:
             raise DataIssue("Нет положительного AB или AG в сохранённой юнитке")
         if is_promo and p.special is None:
             raise DataIssue("Пустая или ошибочная цена E/D в акционном прайсе")
@@ -227,8 +235,9 @@ def decide(offer, cat, tolerance, promo_policy, allow_alias, pay_rate=None):
         p.target = p.special if is_promo else p.regular
         if is_promo and promo_policy == "higher":
             p.target = max(p.regular, p.special)
-        p.floor = ceiling(max(p.target, p.minimum, p.calculated))
-        p.lower = p.target * (ONE - tolerance)
+        p.floor = ceiling(max(value for value in (p.target, p.minimum, p.calculated) if value is not None))
+        p.unit_fallback = allow_missing_unit and (missing_limits or not rrp_from_unit)
+        p.lower = p.target if p.unit_fallback else p.target * (ONE - tolerance)
         p.upper = p.target * (ONE + profile.upper)
         p.pay = profile.pay
         if offer.error:
@@ -247,7 +256,9 @@ def decide(offer, cat, tolerance, promo_policy, allow_alias, pay_rate=None):
         else:
             if pay_rate is not None and offer.display_is_without_pay and not is_promo:
                 p.pay = pay_rate
-            p.observed = (offer.display * (ONE - p.pay)).quantize(ONE, rounding=ROUND_HALF_UP)
+            p.observed = offer.display * (ONE - p.pay)
+            if not p.unit_fallback:
+                p.observed = p.observed.quantize(ONE, rounding=ROUND_HALF_UP)
         if p.observed <= 0:
             raise DataIssue("Нулевая оценка витрины с Пэй")
         if p.lower <= p.observed <= p.upper and offer.current >= p.floor:
@@ -259,7 +270,7 @@ def decide(offer, cat, tolerance, promo_policy, allow_alias, pay_rate=None):
     return p
 
 
-def plan(offers, catalog, tolerance, promo_policy, *, pay_rate=None):
+def plan(offers, catalog, tolerance, promo_policy, *, pay_rate=None, allow_missing_unit=False):
     counts = Counter(o.sku for o in offers)
     spellings = defaultdict(set)
     for o in offers:
@@ -274,7 +285,8 @@ def plan(offers, catalog, tolerance, promo_policy, *, pay_rate=None):
             decisions.append(Decision(o, reason="Несколько строк SKU в отчёте Маркета"))
             continue
         decisions.append(decide(o, catalog, tolerance, promo_policy,
-                                len(spellings[normal(o.sku)]) == 1, pay_rate))
+                                len(spellings[normal(o.sku)]) == 1, pay_rate,
+                                allow_missing_unit=allow_missing_unit))
     for sku in catalog.promo.values:
         if sku not in counts and normal(sku) not in spellings:
             decisions.append(Decision(Offer(sku, None, None), group="Акционный",

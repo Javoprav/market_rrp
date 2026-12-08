@@ -40,7 +40,7 @@ def read_profile(wb):
     return Profile(pay, upper, reserve, strike)
 
 
-def unit_table(wb):
+def unit_table(wb, *, allow_missing_unit=False):
     sheet = next((s for s in wb if label(s.title) == "полный расчет"), None)
     if sheet is None:
         raise DataIssue("В юнитке отсутствует лист «Полный Расчет»")
@@ -57,10 +57,11 @@ def unit_table(wb):
         sku = sku_text(r[2])
         if sku:
             lookup.add(sku, Unit(money(r[10]), money(r[27]), money(r[32])))
-    if not lookup.values:
-        raise DataIssue("В юнитке нет SKU")
-    if not any(item.minimum and item.calculated for item in lookup.values.values()):
-        raise DataIssue("Нет сохранённых чисел AB и AG. Пересчитайте юнитку в Excel и сохраните файл")
+    if not allow_missing_unit:
+        if not lookup.values:
+            raise DataIssue("В юнитке нет SKU")
+        if not any(item.minimum and item.calculated for item in lookup.values.values()):
+            raise DataIssue("Нет сохранённых чисел AB и AG. Пересчитайте юнитку в Excel и сохраните файл")
     return lookup
 
 
@@ -83,9 +84,9 @@ def price_table(wb, name, *, promo=False):
     return table
 
 
-def load_catalog(unit_path, regular_path, promo_path):
+def load_catalog(unit_path, regular_path, promo_path, *, allow_missing_unit=False):
     with book(unit_path) as wb:
-        units = unit_table(wb)
+        units = unit_table(wb, allow_missing_unit=allow_missing_unit)
     with book(regular_path) as wb:
         regular_profile = read_profile(wb)
         refs = [price_table(wb, name) for name in ("РРЦ-1С", "РРЦ") if name in wb.sheetnames]
